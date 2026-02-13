@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inativação de Arquivo - DocZ</title>
+
+    <style>
+        /* ===== ESTILOS BASE DO DOCZ ===== */
+        html, body {
+            margin: 0; padding: 0;
+            background: #fafafa;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #595959;
+        }
+
+        #modal-backdrop {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex; align-items: center; justify-content: center;
+            z-index: 9999;
+        }
+
+        .ui-dialog {
+            background: #585858;
+            padding: 5px;
+            border-radius: 5px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.5);
+            width: 550px;
+            max-width: 95%;
+        }
+
+        .ui-dialog-titlebar {
+            background: url("https://docz.sosdocs.com.br/Docz/app/images/backgrounds/titleBg.png") repeat-x 0 0;
+            border-bottom: 1px solid #cdcdcd;
+            height: 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 10px;
+        }
+
+        .ui-dialog-title {
+            font-weight: bold;
+            color: #595959;
+            font-size: 12px;
+        }
+
+        .ui-dialog-content {
+            background-color: #fafafa;
+            padding: 20px;
+        }
+
+        .info-text {
+            font-size: 12px;
+            line-height: 18px;
+            margin-bottom: 15px;
+            color: #555;
+        }
+
+        .label-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 6px;
+        }
+
+        .label-justificativa {
+            font-size: 11px;
+            font-weight: bold;
+            color: #444;
+        }
+
+        .char-count {
+            font-size: 10px;
+            color: #888;
+        }
+
+        .input-text-area {
+            width: 100%;
+            height: 90px;
+            border: 1px solid #ccc;
+            border-radius: 2px;
+            padding: 8px;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+            font-size: 12px;
+            resize: none;
+            color: #333;
+        }
+
+        .input-text-area:focus {
+            outline: none;
+            border-color: #3672a0;
+        }
+
+        /* ===== BOTÕES (greenB e redB) ===== */
+        .button-wrapper {
+            text-align: right;
+            border-top: 1px double #ccc;
+            margin-top: 15px;
+            padding-top: 15px;
+        }
+
+        .button {
+            font-size: 10px;
+            font-weight: bold;
+            background-image: url("https://docz.sosdocs.com.br/Docz/app/images/ui/usualButtons.png");
+            background-repeat: repeat-x;
+            text-transform: uppercase;
+            cursor: pointer;
+            padding: 7px 18px 8px 18px;
+            border-radius: 2px;
+            margin-left: 5px;
+            color: #fff;
+            display: inline-block;
+            border: none;
+        }
+
+        .greenB { background-position: 0 -425px; border: 1px solid #7ca82a; }
+        .redB { background-position: 0 -170px; border: 1px solid #9f352b; }
+
+        .close-x {
+            text-decoration: none;
+            color: #595959;
+            font-weight: bold;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="modal-backdrop">
+    <div class="ui-dialog">
+        <div class="ui-dialog-titlebar">
+            <span class="ui-dialog-title">Justificativa de Inativação de Arquivo</span>
+            <a href="javascript:void(0)" onclick="fecharModal()" class="close-x">✖</a>
+        </div>
+
+        <div class="ui-dialog-content">
+            <div class="info-text">
+                Você está prestes a inativar este Arquivo. Ele não será excluído e continuará disponível no prontuário e em exportações, marcado como <strong>INATIVO</strong>.
+            </div>
+
+            <div class="label-container">
+                <label class="label-justificativa" for="justificativa-texto">
+                    Informe a justificativa para concluir (obrigatório):
+                </label>
+                <span class="char-count" id="contador">Restam 255 caracteres</span>
+            </div>
+            
+            <textarea id="justificativa-texto" 
+                      class="input-text-area" 
+                      maxlength="255"
+                      placeholder="Descreva aqui o motivo..."
+                      oninput="atualizarContador()"></textarea>
+
+            <div class="button-wrapper">
+                <button class="button redB" onclick="fecharModal()">CANCELAR</button>
+                <button class="button greenB" onclick="validarEEnviar()">INATIVAR ARQUIVO</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function atualizarContador() {
+        const textarea = document.getElementById("justificativa-texto");
+        const contador = document.getElementById("contador");
+        const limite = 255;
+        const caracteresRestantes = limite - textarea.value.length;
+        
+        contador.innerText = "Restam " + caracteresRestantes + " caracteres";
+        
+        // Estética: avisar em vermelho quando estiver acabando
+        if (caracteresRestantes <= 20) {
+            contador.style.color = "#9f352b";
+            contador.style.fontWeight = "bold";
+        } else {
+            contador.style.color = "#888";
+            contador.style.fontWeight = "normal";
+        }
+    }
+
+    function fecharModal() {
+        document.getElementById("modal-backdrop").style.display = "none";
+    }
+
+    function validarEEnviar() {
+        const justificativa = document.getElementById("justificativa-texto").value.trim();
+
+        if (justificativa === "") {
+            alert("A justificativa é obrigatória para realizar a inativação.");
+        } else {
+            alert("Arquivo inativado com sucesso!");
+            fecharModal();
+        }
+    }
+</script>
+
+</body>
+</html>
